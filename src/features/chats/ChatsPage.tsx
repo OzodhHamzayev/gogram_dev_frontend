@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageCircle, MessageSquareDashed, Search, SquarePen, X } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -11,6 +11,8 @@ import type { Chat } from '@/shared/api'
 import { keys } from '@/shared/api/queryKeys'
 import { ChatRow } from './ChatRow'
 
+const searchDelay = 300
+
 export function ChatsPage() {
   const { t } = useTranslation()
   const { chatId } = useParams()
@@ -22,10 +24,15 @@ export function ChatsPage() {
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [unreadOnly, setUnreadOnly] = useState(false)
-  const deferredQuery = useDeferredValue(query.trim())
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const list = chats.data ?? []
   const selected = list.find((chat) => chat.id === chatId)
   const unreadChats = list.filter((chat) => chat.unreadCount > 0)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), searchDelay)
+    return () => window.clearTimeout(timer)
+  }, [query])
 
   useEffect(() => {
     if (location.state?.focusSearch) {
@@ -91,7 +98,7 @@ export function ChatsPage() {
           </div>}
         </div>
         <div className="chat-list-scroll">
-          {searching || query ? <SearchResults query={deferredQuery} viewer={viewer} selectedId={chatId} onOpen={openChat} />
+          {searching || query ? <SearchResults query={debouncedQuery} viewer={viewer} selectedId={chatId} onOpen={openChat} />
             : chats.isPending ? <div role="status" aria-label={t('loading')} className="chat-skeletons">{[0, 1, 2, 3, 4].map((item) => <div className="chat-skeleton" aria-hidden="true" key={item}><i /><span><b /><b /></span></div>)}</div>
             : chats.isError && !chats.data ? <div className="list-state" role="alert"><p>{t('networkError')}</p><button className="secondary-button" onClick={() => void chats.refetch()}>{t('retry')}</button></div>
             : !list.length ? <div className="list-state"><MessageSquareDashed size={25} /><p>{t('emptyChats')}</p><small>{t('emptyChatsBody')}</small><button className="secondary-button" onClick={beginSearch}>{t('newChat')}</button></div>

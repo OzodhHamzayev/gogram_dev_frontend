@@ -6,6 +6,14 @@ export interface User {
   online?: boolean;
 }
 
+export interface FoundUser extends User {
+  username: string;
+}
+
+export interface UserProfile extends FoundUser {
+  bio: string;
+}
+
 export interface Message {
   id: string;
   chatId: string;
@@ -39,23 +47,9 @@ export interface NotificationPreferences {
   inApp: boolean;
 }
 
-export interface Credentials {
-  email: string;
-  password: string;
-}
-
-export interface Registration extends Credentials {
-  displayName: string;
-}
-
-export interface AuthResult {
-  user: User;
-  welcomeEmailSent: boolean;
-}
-
 export interface SearchResult {
   chats: Chat[];
-  users: User[];
+  users: FoundUser[];
 }
 
 export interface SendMessageInput {
@@ -82,12 +76,13 @@ export interface RealtimeHandlers {
 
 export interface MessagingService {
   getCurrentUser(): Promise<User | null>;
-  signIn(credentials: Credentials): Promise<AuthResult>;
-  register(input: Registration): Promise<AuthResult>;
   signOut(): Promise<void>;
   startGoogleOAuth(returnTo: string): Promise<void>;
+  startOtp(email: string): Promise<void>;
+  verifyOtp(email: string, code: string): Promise<void>;
   listChats(): Promise<Chat[]>;
   search(query: string): Promise<SearchResult>;
+  getUser(username: string): Promise<UserProfile>;
   openDirectChat(userId: string): Promise<Chat>;
   listMessages(chatId: string, cursor?: string): Promise<MessagePage>;
   sendMessage(chatId: string, input: SendMessageInput): Promise<Message>;

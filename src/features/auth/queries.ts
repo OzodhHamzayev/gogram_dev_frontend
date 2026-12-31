@@ -28,12 +28,16 @@ export function useSignOut() {
 export function accountError(error: unknown, t: TFunction, fallback = 'account.formFailed') {
   if (error instanceof ApiError) {
     switch (error.code) {
-      case 'INVALID_CREDENTIALS':
-        return t('account.invalidCredentials')
-      case 'EMAIL_IN_USE':
-        return t('account.emailInUse')
       case 'GOOGLE_UNAVAILABLE':
         return t('account.googleBackendUnavailable')
+      case 'INVALID_EMAIL':
+        return t('account.invalidEmail')
+      case 'INVALID_CODE':
+        return t('account.invalidCode')
+      case 'OTP_TOO_SOON':
+        return t('account.codeTooSoon')
+      case 'TOO_MANY_ATTEMPTS':
+        return t('account.tooManyAttempts')
       case 'API_UNAVAILABLE':
         return t('account.apiUnavailable')
       case 'NETWORK_ERROR':

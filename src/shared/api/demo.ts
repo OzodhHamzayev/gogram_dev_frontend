@@ -7,6 +7,7 @@ import type {
   NotificationPreferences,
   RealtimeEvent,
   Session,
+  UserProfile,
   User,
 } from './types';
 
@@ -21,12 +22,11 @@ interface DemoAccount {
   threads: Map<string, Thread>;
   sessions: Session[];
   preferences: NotificationPreferences;
-  credentials?: { salt: Uint8Array<ArrayBuffer>; digest: string };
 }
 
 const sessionKey = 'mini-telegram.demo.signed-in';
+const demoOtpCode = '123456';
 const notificationsKey = 'mini-telegram.demo.in-app-notifications';
-const demoPassword = 'demo1234';
 const accounts = new Map<string, DemoAccount>();
 const listeners = new Set<(event: RealtimeEvent) => void>();
 let signedInId: string | null | undefined;
@@ -104,19 +104,7 @@ function makeId(): string {
   return hex(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-async function digestPassword(password: string, salt: Uint8Array<ArrayBuffer>): Promise<string> {
-  if (!crypto.subtle) {
-    throw new ApiError('Demo registration requires HTTPS or localhost.', 'REGISTRATION_UNAVAILABLE');
-  }
-  const passwordBytes = new TextEncoder().encode(password);
-  const input = new Uint8Array(salt.length + passwordBytes.length);
-  input.set(salt);
-  input.set(passwordBytes, salt.length);
-  const digest = await crypto.subtle.digest('SHA-256', input);
-  return hex(new Uint8Array(digest));
-}
-
-function personById(personId: string): User {
+function personById(personId: string): UserProfile {
   const person = people.find((candidate) => candidate.id === personId);
   if (!person) throw new ApiError('This person could not be found.', 'NOT_FOUND', 404);
   return person;
@@ -182,43 +170,22 @@ export const demoService: MessagingService = {
     const account = currentAccount();
     return account ? { ...account.user } : null;
   },
-  async signIn({ email, password }) {
-    await waitForDemo();
-    const address = email.trim().toLowerCase();
-    const account = address === demoUser.email
-      ? seededAccount()
-      : Array.from(accounts.values()).find(({ user }) => user.email === address);
-    const valid = account?.credentials
-      ? await digestPassword(password, account.credentials.salt) === account.credentials.digest
-      : account?.user.id === demoUser.id && password === demoPassword;
-    if (!account || !valid) throw new ApiError('The email or password is incorrect.', 'INVALID_CREDENTIALS', 401);
-    setSignedIn(account.user.id);
-    return { user: { ...account.user }, welcomeEmailSent: false };
-  },
-  async register({ displayName, email, password }) {
-    await waitForDemo();
-    const address = email.trim().toLowerCase();
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const digest = await digestPassword(password, salt);
-    if (address === demoUser.email || Array.from(accounts.values()).some(({ user }) => user.email === address)) {
-      throw new ApiError('That email is already registered.', 'EMAIL_IN_USE', 409);
-    }
-    const user: User = { id: makeId(), displayName: displayName.trim(), email: address };
-    accounts.set(user.id, {
-      user,
-      threads: new Map(),
-      sessions: makeSessions(false),
-      preferences: { inApp: true },
-      credentials: { salt, digest },
-    });
-    setSignedIn(user.id);
-    return { user: { ...user }, welcomeEmailSent: false };
-  },
   async signOut() {
     setSignedIn(null);
   },
-  async startGoogleOAuth() {
-    throw new ApiError('Google sign-in requires a connected backend.', 'GOOGLE_UNAVAILABLE');
+  async startGoogleOAuth(returnTo) {
+    // Simulates the Google redirect round trip by signing in to the seeded account.
+    await waitForDemo();
+    setSignedIn(seededAccount().user.id);
+    window.location.assign(returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/');
+  },
+  async startOtp() {
+    await waitForDemo();
+  },
+  async verifyOtp(_email, code) {
+    await waitForDemo();
+    if (code !== demoOtpCode) throw new ApiError('The code is invalid or expired.', 'INVALID_CODE', 401);
+    setSignedIn(seededAccount().user.id);
   },
   async listChats() {
     return chatsFor(await waitForAccount());
@@ -233,6 +200,10 @@ export const demoService: MessagingService = {
     ));
     const users = people.filter((person) => person.displayName.toLowerCase().includes(term));
     return { chats, users: users.map((person) => ({ ...person })) };
+  },
+  async getUser(username) {
+    await waitForAccount();
+    return { ...personById(username) };
   },
   async openDirectChat(userId) {
     const account = await waitForAccount();

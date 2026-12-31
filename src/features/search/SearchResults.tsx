@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Search, UserRoundSearch } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { service } from '@/shared/api'
-import type { Chat, User } from '@/shared/api'
+import type { User } from '@/shared/api'
 import { keys } from '@/shared/api/queryKeys'
 import { Avatar } from '@/shared/ui/Avatar'
 import { ChatRow } from '@/features/chats/ChatRow'
@@ -16,17 +17,7 @@ interface SearchResultsProps {
 
 export function SearchResults({ query, viewer, selectedId, onOpen }: SearchResultsProps) {
   const { t } = useTranslation()
-  const client = useQueryClient()
   const result = useQuery({ queryKey: keys.search(query), queryFn: () => service.search(query), enabled: Boolean(query) })
-  const direct = useMutation({
-    mutationFn: (userId: string) => service.openDirectChat(userId),
-    onSuccess: (chat) => {
-      client.setQueryData<Chat[]>(keys.chats, (current) => [chat, ...(current ?? []).filter((entry) => entry.id !== chat.id)])
-      void client.invalidateQueries({ queryKey: keys.chats })
-      void client.invalidateQueries({ queryKey: ['search'] })
-      onOpen(chat.id)
-    },
-  })
 
   if (!query) return <div className="list-state"><UserRoundSearch size={25} /><p>{t('searchPeoplePrompt')}</p></div>
   if (result.isPending) return <div className="list-state" role="status">{t('loading')}</div>
@@ -38,20 +29,19 @@ export function SearchResults({ query, viewer, selectedId, onOpen }: SearchResul
 
   return (
     <div className="search-results">
-      {direct.isError && <div role="alert" className="list-error">{t('chatOpenError')} <button onClick={() => direct.variables && direct.mutate(direct.variables)}>{t('retry')}</button></div>}
       {result.data.chats.length > 0 && <section aria-label={t('searchChats')}>
         <h2>{t('searchChats')}</h2>
         {result.data.chats.map((chat) => <ChatRow key={chat.id} chat={chat} viewer={viewer} active={selectedId === chat.id} onOpen={onOpen} />)}
       </section>}
       {people.length > 0 && <section aria-label={t('people')}>
         <h2>{t('people')}</h2>
-        {people.map((person) => <button className="chat-row person-row" key={person.id} onClick={() => direct.mutate(person.id)} disabled={direct.isPending}>
+        {people.map((person) => <Link className="chat-row person-row" key={person.id} to={`/users/${encodeURIComponent(person.username)}`}>
           <Avatar person={person} size={45} />
           <span className="chat-row-text">
             <strong>{person.displayName}</strong>
-            {direct.isPending && direct.variables === person.id && <small role="status">{t('openingChat')}</small>}
+            <small>@{person.username}</small>
           </span>
-        </button>)}
+        </Link>)}
       </section>}
     </div>
   )
