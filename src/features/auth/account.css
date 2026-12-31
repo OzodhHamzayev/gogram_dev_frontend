@@ -84,24 +84,8 @@
   line-height: 1.6;
 }
 
-.account-welcome-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 20px;
-  border-radius: 15px;
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.account-form,
 .account-field {
   display: grid;
-  gap: 15px;
-}
-
-.account-field {
   min-width: 0;
   gap: 7px;
 }
@@ -128,18 +112,6 @@
 .account-field input::placeholder { color: var(--muted); }
 .account-field input[aria-invalid='true'] { border-color: var(--account-error); }
 
-.account-password { position: relative; }
-.account-password input { padding-right: 47px; }
-.account-password .account-password-toggle {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  width: 36px;
-  height: 36px;
-  transform: translateY(-50%);
-}
-
-.auth-layout .auth-submit,
 .auth-layout .auth-google {
   display: flex;
   width: 100%;
@@ -148,24 +120,7 @@
   gap: 9px;
 }
 
-.auth-submit { margin-top: 4px; }
 .auth-google:disabled { opacity: .72; }
-
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 15px 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-  content: '';
-  flex: 1;
-  border-top: 1px solid var(--line);
-}
 
 .auth-google-icon {
   background: conic-gradient(#4285f4 0deg 90deg, #34a853 90deg 175deg, #fbbc05 175deg 270deg, #ea4335 270deg 360deg);
@@ -183,45 +138,60 @@
   font-size: 11px;
 }
 
-.auth-account-link {
-  margin: 21px 0 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.auth-account-link a {
-  color: var(--ink);
-  font-weight: 800;
-  text-underline-offset: 3px;
-  text-decoration: underline;
-}
-
-.auth-demo {
+.auth-divider {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 25px;
-  border: 1px dashed color-mix(in srgb, var(--focus) 35%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
-  padding: 11px 12px;
+  gap: 12px;
+  margin: 22px 0;
   color: var(--muted);
-  font-size: 11px;
-}
-
-.auth-demo strong {
-  color: var(--ink);
   font-size: 12px;
 }
 
-.auth-demo .secondary-button {
-  min-height: 34px;
-  padding: 6px 9px;
-  font-size: 11px;
-  box-shadow: none;
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+.auth-otp {
+  display: grid;
+  gap: 14px;
+}
+
+.auth-otp-sent {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.account-field .auth-otp-code {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .35em;
+}
+
+.auth-otp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.auth-otp-actions button {
+  min-height: 32px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-otp-actions button:disabled {
+  color: var(--muted);
+  text-decoration: none;
 }
 
 .auth-poster {
@@ -402,6 +372,13 @@
   gap: 20px;
   padding-bottom: 23px;
   border-bottom: 1px solid var(--line);
+}
+
+.account-bio {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .account-profile-photo-actions {

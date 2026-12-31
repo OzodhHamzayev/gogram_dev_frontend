@@ -1,4 +1,4 @@
-import type { Message, Session, User } from './types';
+import type { Message, Session, User, UserProfile } from './types';
 
 export const demoUser: User = {
   id: 'demo',
@@ -7,7 +7,7 @@ export const demoUser: User = {
   avatarUrl: '/avatars/demo.webp',
 };
 
-export const people: User[] = [
+export const people: UserProfile[] = [
   { id: 'laylo', displayName: 'Laylo Karimova', online: true },
   { id: 'aziz', displayName: 'Aziz Rahimov', online: true },
   { id: 'madina', displayName: 'Madina Sobirova' },
@@ -16,7 +16,7 @@ export const people: User[] = [
   { id: 'sardor', displayName: 'Sardor Ismoilov' },
   { id: 'kamila', displayName: 'Kamila Ergasheva' },
   { id: 'dilshod', displayName: 'Dilshod Usmonov' },
-].map((person) => ({ ...person, avatarUrl: `/avatars/${person.id}.webp` }));
+].map((person) => ({ ...person, username: person.id, bio: '', avatarUrl: `/avatars/${person.id}.webp` }));
 
 interface ThreadFixture {
   personId: string;

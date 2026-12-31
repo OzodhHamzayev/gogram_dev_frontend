@@ -262,8 +262,6 @@ button:disabled { cursor: default; }
 .list-state p { font-size: 13px; font-weight: 750; color: var(--ink); }
 .list-state small { font-size: 12px; }
 .list-state button { margin-top: 6px; }
-.list-error { margin: 3px 9px 6px; padding: 8px; background: var(--hover); font-size: 12px; }
-.list-error button { text-decoration: underline; }
 .chat-skeleton { display: flex; align-items: center; gap: 10px; min-height: 73px; padding: 7px 11px; }
 .chat-skeleton i, .chat-skeleton b { display: block; border-radius: 99px; background: var(--hover); }
 .chat-skeleton i { width: 47px; height: 47px; flex: none; }

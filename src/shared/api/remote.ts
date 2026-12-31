@@ -198,12 +198,19 @@ export const apiService: MessagingService = {
       throw error;
     }
   },
-  signIn: (credentials) => request('/auth/login', 'POST', credentials),
-  register: (input) => request('/auth/register', 'POST', input),
   signOut: () => request('/auth/logout', 'POST'),
   startGoogleOAuth,
+  startOtp: (email) => request('/auth/otp/start', 'POST', { email }),
+  verifyOtp: (email, code) => request('/auth/otp/verify', 'POST', { email, code }),
   listChats: () => request('/chats'),
-  search: (query) => request(`/search?${new URLSearchParams({ q: query })}`),
+  search: async (query) => {
+    const found = await request<{ id: string; name: string; username: string }[]>(`/users?${new URLSearchParams({ search: query })}`);
+    return { chats: [], users: found.map(({ id, name, username }) => ({ id, displayName: name || username, username })) };
+  },
+  getUser: async (username) => {
+    const found = await request<{ id: string; name: string; username: string; bio: string }>(`/users/${encodeURIComponent(username)}`);
+    return { id: found.id, displayName: found.name || found.username, username: found.username, bio: found.bio };
+  },
   openDirectChat: (userId) => request('/chats/direct', 'POST', { userId }),
   listMessages: (chatId, cursor) => {
     const params = new URLSearchParams({ limit: '12' });
